@@ -9,6 +9,8 @@ use_package(tidyverse)
 use_package(ggrepel)
 use_package(sf)
 use_package(terra)
+use_package(writexl)
+use_package(tmap)
 
 ## Default theme for ggplot
 theme_set(theme_bw())

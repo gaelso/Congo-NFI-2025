@@ -120,9 +120,89 @@ ph2_subplot <- lus |>
   mutate(
     subpop = 1, 
     stratum = 1,
-    access = if_else(lu_code < 300000 & sp_dens == 0, FALSE, TRUE)
+    sp_dens = if_else(is.na(sp_dens), 0, sp_dens),
+    sp_ba   = if_else(is.na(sp_ba), 0, sp_ba),
+    access = if_else(lu_code < 300000 & sp_dens == 0, FALSE, TRUE),
+    
     ) |>
   select(plot_id = tract_id, subpop, stratum, lu_code, sp_id, sp_area, access, tree_density = sp_dens, tree_ba = sp_ba)
 
-res <- nfi_aggregate3(.ph1_df = ph1_data, .ph2_sp = ph2_subplot, .class_d = lu_code, .attr_y = tree_density, .attr_x = sp_area, .aoi_area = 34200000)
+summary(ph2_subplot$tree_ba)
+summary(ph2_subplot$tree_density)
+
+##
+## RUN AGGREGATION FUNCTION ####
+##
+
+ph1_data <- ph1_data |> mutate(lu_code = 1)
+ph2_subplot <- ph2_subplot |> mutate(lu_code = 1)
+
+res <- nfi_aggregate3(
+  .ph1_df = ph1_data, 
+  .ph2_sp = ph2_subplot, 
+  .class_d = lu_code, 
+  .attr_y = tree_density, 
+  .attr_x = sp_area, 
+  .aoi_area = 3420000
+  )
+
+
+res <- map(c("tree_density", "tree_ba"), function(x){
+  
+  nfi_aggregate3(
+    .ph1_df = ph1_data, 
+    .ph2_sp = ph2_subplot, 
+    .class_d = lu_code, 
+    .attr_y = !!sym(x), 
+    .attr_x = sp_area, 
+    .aoi_area = 34200000
+  )
+  
+}) |> list_flatten()
+
+
+##
+## Combine results ####
+##
+
+## + Combine pools for each table execpt plot level ####
+
+tab_names <- unique(names(res))
+tab_names2 <- tab_names[!tab_names %in% "plot"]
+
+res_list <- map(tab_names2, function(x){
+  res[str_detect(names(res), x)] |> list_rbind()
+})
+
+names(res_list) <- tab_names2
+
+
+## + Combine plot summary data for all pools as wide table ####
+## Plot data need pivot_wider()
+
+plot_summary <- res[str_detect(names(res), "plot")] |>
+  list_rbind() |>
+  pivot_wider(names_from = attr, names_prefix = "yid_", values_from = yid)
+
+
+
+## + Make XLSX table ####
+res_list$plot_summary <- plot_summary
+res_list$ph1_data     <- ph1_data
+res_list$ph2_subplot  <- ph2_subplot
+
+res_list <- res_list[c("ph1_data", "ph2_subplot", "plot_summary", tab_names2)]
+
+writexl::write_xlsx(res_list, file.path("results", paste0("all-results-ba-dens-V2-", Sys.Date(),".xlsx")))
+
+
+##
+## Densité ####
+##
+
+ph2_sp_dbhclass |> 
+  left_join()
+  
+  summarise(dens = sum(sp_dens), .by = tree_dbhclass)
+
 

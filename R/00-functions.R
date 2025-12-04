@@ -234,7 +234,7 @@ nfi_aggregate3 <- function(.ph1_df, .ph2_sp, .class_d, .attr_y, .attr_x, .aoi_ar
       ## Margin of Error = half width of confidence interval, mep = percentage margin of error
       Rd_mep = if_else(Rd != 0, round(qt(1-0.1/2, df = DF_all) * sqrt(Rd_var) / Rd * 100, 2), 0)
     ) |>
-    select(!!class_d, n_pp = total_plot, Yd, Yd_mep, Xd, Xd_mep, Rd, Rd_mep, Ytot, Xtot) |>
+    select(!!class_d, n_pp = total_plot, Yd, Yd_mep, Xd, Xd_mep, Rd, Rd_var, Rd_mep, Ytot, Xtot) |>
     mutate(attr = as_label(attr_y)) |>
     select(attr, everything())
   totals_d

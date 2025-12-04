@@ -7,6 +7,21 @@ subplot_init <- nfma_core$F4_SubPlots
 lus_init     <- nfma_core$F5_LUS
 tree_init    <- nfma_core$F3_Trees
 
+species_scientific <- nfma_core$C_SpeciesScientific
+species_common <- nfma_core$C_SpeciesCommon
+
+
 lu_codes <- read_csv("data/ancillary/landuse-codes.csv", show_col_types = F)
 
+
 sf_country <- st_read("data/ancillary/gadm41_COG_0.json")
+
+cafi_landuse <- terra::rast("data/ancillary/CAFI_LC_2015_19_sinu.tif")
+cafi_landuse
+crs(cafi_landuse)
+
+# cafi_lu_code = tibble(
+#   lu_id = 1:19,
+#   lu_name = 
+# )
+

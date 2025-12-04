@@ -9,3 +9,6 @@ source("R/00-functions.R")
 source("R/01-load-data.R")
 
 source("R/02-nfma-gps.R")
+
+source("R/03-basal area.R")
+
