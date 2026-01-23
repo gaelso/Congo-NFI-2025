@@ -11,6 +11,7 @@ use_package(sf)
 use_package(terra)
 use_package(writexl)
 use_package(tmap)
+use_package(tidyterra)
 
 ## Default theme for ggplot
 theme_set(theme_bw())

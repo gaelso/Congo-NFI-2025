@@ -134,24 +134,33 @@ summary(ph2_subplot$tree_density)
 ## RUN AGGREGATION FUNCTION ####
 ##
 
-ph1_data <- ph1_data |> mutate(lu_code = 1)
-ph2_subplot <- ph2_subplot |> mutate(lu_code = 1)
+## For overall total
+ph1 <- ph1_data |> mutate(lu_code = 1)
+ph2 <- ph2_subplot |> mutate(lu_code = 1)
+prefix <- "Combined"
 
-res <- nfi_aggregate3(
-  .ph1_df = ph1_data, 
-  .ph2_sp = ph2_subplot, 
-  .class_d = lu_code, 
-  .attr_y = tree_density, 
-  .attr_x = sp_area, 
-  .aoi_area = 3420000
-  )
+## For Land use based results
+ph1 <- ph1_data
+ph2 <- ph2_subplot
+prefix <- "LU"
+
+
+## Run function ####
+# res <- nfi_aggregate3(
+#   .ph1_df = ph1, 
+#   .ph2_sp = ph2, 
+#   .class_d = lu_code, 
+#   .attr_y = tree_density, 
+#   .attr_x = sp_area, 
+#   .aoi_area = 3420000
+#   )
 
 
 res <- map(c("tree_density", "tree_ba"), function(x){
   
   nfi_aggregate3(
-    .ph1_df = ph1_data, 
-    .ph2_sp = ph2_subplot, 
+    .ph1_df = ph1, 
+    .ph2_sp = ph2, 
     .class_d = lu_code, 
     .attr_y = !!sym(x), 
     .attr_x = sp_area, 
@@ -162,7 +171,7 @@ res <- map(c("tree_density", "tree_ba"), function(x){
 
 
 ##
-## Combine results ####
+## COMBINE RESULTS ####
 ##
 
 ## + Combine pools for each table execpt plot level ####
@@ -193,16 +202,16 @@ res_list$ph2_subplot  <- ph2_subplot
 
 res_list <- res_list[c("ph1_data", "ph2_subplot", "plot_summary", tab_names2)]
 
-writexl::write_xlsx(res_list, file.path("results", paste0("all-results-ba-dens-V2-", Sys.Date(),".xlsx")))
+writexl::write_xlsx(res_list, file.path("results", paste0(prefix, "-ba-dens-V2-", Sys.Date(),".xlsx")))
 
 
 ##
 ## Densité ####
 ##
 
-ph2_sp_dbhclass |> 
-  left_join()
-  
-  summarise(dens = sum(sp_dens), .by = tree_dbhclass)
+# ph2_sp_dbhclass |> 
+#   left_join()
+#   
+#   summarise(dens = sum(sp_dens), .by = tree_dbhclass)
 
 

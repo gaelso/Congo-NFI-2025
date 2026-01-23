@@ -20,8 +20,27 @@ cafi_landuse <- terra::rast("data/ancillary/CAFI_LC_2015_19_sinu.tif")
 cafi_landuse
 crs(cafi_landuse)
 
-# cafi_lu_code = tibble(
-#   lu_id = 1:19,
-#   lu_name = 
-# )
-
+cafi_lucode = tibble(
+  lu_id = 1:19,
+  lu_name =c(
+    "Forêt Dense",
+    "Forêt Dense Sèche",
+    "Forêt Secondaire",
+    "Forêt Claire Sèche",
+    "Forêt Sub-Montagnarde",
+    "Forêt Montagnarde",
+    "Mangrove",
+    "Forêt Marécageuse",
+    "Forêt Galérie",
+    "Plantation Forestière Mature",
+    "Savane Arborée",
+    "Savane Arbustive",
+    "Savane Herbacée",
+    "Prairie Aquatique",
+    "Sols Nus - Végétation Éparse",
+    "Terres Cultivées",
+    "Zones Bâties",
+    "Eau",
+    "Autre"
+  )
+)
